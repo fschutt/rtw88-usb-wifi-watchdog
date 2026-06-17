@@ -1,0 +1,22 @@
+[Unit]
+Description=WLAN watchdog — monitor + auto-recover flaky rtw88 USB wifi
+Documentation=https://github.com/fschutt/rtw88-usb-wifi-watchdog
+After=NetworkManager.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Assumes the repo is installed at /opt/wlan-watchdog (see README).
+# Runs as root so --recover can re-enumerate the USB device on a wedge.
+ExecStart=/usr/bin/python3 /opt/wlan-watchdog/netwatch.py monitor \
+          --recover --interval 20 \
+          --logdir /opt/wlan-watchdog/logs
+Restart=always
+RestartSec=10
+Nice=5
+# Never let the watchdog itself block shutdown.
+TimeoutStopSec=10
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
